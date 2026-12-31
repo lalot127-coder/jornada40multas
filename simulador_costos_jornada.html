@@ -43,7 +43,7 @@
                         <div>
                             <label for="jornadaSelect" class="block text-sm font-semibold text-slate-700 mb-1">Año y Jornada Semanal</label>
                             <select id="jornadaSelect" class="w-full rounded-lg border-slate-300 bg-slate-50 border py-3 px-3 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-medium transition-shadow">
-                                <option value="48">2026 - 48 horas (Actual)</option>
+                                <option value="48">2026 - 48 horas</option>
                                 <option value="46">2027 - 46 horas</option>
                                 <option value="44">2028 - 44 horas</option>
                                 <option value="42">2029 - 42 horas</option>
@@ -330,7 +330,7 @@
             const maxLegalExtra = limiteDoble + MAX_TRIPLE_EXTRA;
 
             badgeAnio.textContent = regimen.anio;
-            hintLimite.textContent = `Tope ${regimen.anio}: ${limiteDoble} h al doble + hasta ${MAX_TRIPLE_EXTRA} h al triple (máx. legal ${maxLegalExtra} h/sem).`;
+            hintLimite.textContent = `Tope ${regimen.anio}: ${limiteDoble} h al doble + hasta ${MAX_TRIPLE_EXTRA} h al triple (máx. legal ${maxLegalExtra} h/sem, en máximo 4 días).`;
 
             const salarioDiario = sueldoMensual / 30;
             const costoPorHora = salarioDiario / horasJornadaDiaria;
@@ -355,10 +355,10 @@
             alertaLegal.classList.add('hidden');
             if (horasExtraReq > maxLegalExtra) {
                 alertaLegal.classList.remove('hidden');
-                alertaLegalTexto.innerHTML = `Para <strong>${regimen.anio}</strong>, el máximo legal de tiempo extraordinario es <strong>${maxLegalExtra} h/semana</strong> (${limiteDoble} h al doble + ${MAX_TRIPLE_EXTRA} h al triple, Arts. 66 y 68 LFT). Estás simulando <strong>${horasExtraReq} h</strong>. Rebasar el tope y no llevar registro electrónico de jornada (Art. 132 fr. XXXIV) se sanciona con multa de <strong>250 a 5,000 UMA</strong> por trabajador (Art. 994 fr. IV Bis); la reincidencia la duplica (Art. 992). Además, jornada ordinaria + extra no puede superar 12 h diarias.`;
+                alertaLegalTexto.innerHTML = `Para <strong>${regimen.anio}</strong>, el máximo legal de tiempo extraordinario es <strong>${maxLegalExtra} h/semana</strong> (${limiteDoble} h al doble + ${MAX_TRIPLE_EXTRA} h al triple, Arts. 66 y 68 LFT). Estás simulando <strong>${horasExtraReq} h</strong>: no es legal, aunque se pague. Multa por trabajador: de <strong>50 a 5,000 UMA</strong> por rebasar el tope (Art. 1002) y, aparte, de <strong>250 a 5,000 UMA</strong> por no llevar el registro electrónico de jornada (Art. 132 fr. XXXIV y Art. 994 fr. IV Bis); la reincidencia las duplica (Art. 992). Además, jornada ordinaria + extra no puede superar 12 h diarias.`;
             } else if (horasExtraReq > limiteDoble) {
                 alertaTriple.classList.remove('hidden');
-                alertaTripleTexto.innerHTML = `Las primeras <strong>${limiteDoble} h</strong> se pagan al doble (Art. 66) y las <strong>${(horasExtraReq - limiteDoble).toFixed(1)} h</strong> excedentes al triple (Art. 68). Es legal hasta ${maxLegalExtra} h/semana en ${regimen.anio}, siempre que la jornada diaria total no supere 12 h.`;
+                alertaTripleTexto.innerHTML = `Las primeras <strong>${limiteDoble} h</strong> se pagan al doble (Art. 66) y las <strong>${(horasExtraReq - limiteDoble).toFixed(1)} h</strong> excedentes al triple (Art. 68). Es legal hasta ${maxLegalExtra} h/semana en ${regimen.anio}, siempre que se repartan en máximo 4 días, con hasta 4 h extra al día, y la jornada diaria total no supere 12 h.`;
             }
 
             const totalCostoDobles = cantDobles * horaDoble;
@@ -422,6 +422,8 @@
             outputs.sobrecostoPct.textContent = `Sobrecosto de prestaciones y cuotas: +${pct.toFixed(1)} % (${formatter.format(realFrac - S * frac)} al mes)`;
             const tx = parseFloat(outputs.costoMensualExtra.dataset.v || 0), v = pIn('p-veredicto');
             if (!hx) { v.className = 'rounded-xl p-4 text-center font-bold bg-slate-100 text-slate-700'; v.textContent = 'Captura las horas extra requeridas para comparar.'; return; }
+            const topeLegal = REGIMEN[horasSemanales].limiteDoble + MAX_TRIPLE_EXTRA;
+            if (hx > topeLegal) { v.className = 'rounded-xl p-4 text-center font-bold bg-red-50 text-red-800'; v.textContent = `Hacer ${hx} h extra a la semana no es legal, aunque se pague (máximo ${topeLegal} h). La opción es contratar o reorganizar turnos.`; return; }
             const tiempoExtraGana = tx <= realFrac;
             v.className = 'rounded-xl p-4 text-center font-bold ' + (tiempoExtraGana ? 'bg-orange-50 text-orange-800' : 'bg-emerald-50 text-emerald-800');
             v.innerHTML = `Comparación mensual con prestaciones: tiempo extra ${formatter.format(tx)} vs. trabajador adicional ${formatter.format(realFrac)}.<br>` +
